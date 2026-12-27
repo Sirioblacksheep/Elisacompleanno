@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elisa's Birthday Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@400;600;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #08080A;
+            --surface-color: #121216;
+            --surface-card: #181820;
+            --primary-accent: #E8B86D; /* Oro caldo */
+            --crimson-red: #E22B2B;   /* Rosso Lazza */
+            --petrol-glow: #1A353A;   /* Riflesso petrolio ardesia */
+            --text-main: #FFFFFF;
+            --text-secondary: #9CA3AF;
+            --border-color: #26262E;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(circle at 50% 100%, var(--petrol-glow) 0%, transparent 70%),
+                radial-gradient(circle at 80% 20%, #161214 0%, transparent 50%),
+                linear-gradient(180deg, rgba(8,8,10,0.8) 0%, #08080A 100%);
+            z-index: -2;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-top: 10px;
+        }
+
+        .top-badge {
+            display: inline-block;
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--primary-accent);
+            text-transform: uppercase;
+            border: 1px solid rgba(232, 184, 109, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(232, 184, 109, 0.05);
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary-accent);
+        }
+
+        .hearts {
+            display: flex;
+            gap: 6px;
+        }
+
+        .heart {
+            font-size: 1.15rem;
+            transition: transform 0.3s ease;
+        }
+
+        .heart.lost {
+            filter: grayscale(1) opacity(0.3);
+            transform: scale(0.85);
+        }
+
+        .card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--primary-accent), var(--crimson-red));
+        }
+
+        .question-number {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .letter-hint {
+            color: var(--primary-accent);
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #F3F4F6;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .answer-input {
+            width: 100%;
+            background: #0B0B0E;
+            border: 1px solid #33333E;
+            color: #FFFFFF;
+            padding: 14px 16px;
+            font-size: 1rem;
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .answer-input:focus {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 2px rgba(232, 184, 109, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-accent), #D4A355);
+            color: #08080A;
+            border: none;
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.1s, filter 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFF;
+        }
+
+        .clue-box {
+            background: rgba(232, 184, 109, 0.05);
+            border: 1px dashed rgba(232, 184, 109, 0.3);
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            color: #E2D3B8;
+            display: none;
+        }
+
+        .letters-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0 24px 0;
+        }
+
+        .letter-slot {
+            width: 50px;
+            height: 50px;
+            border: 1.5px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary-accent);
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.3s ease;
+        }
+
+        .letter-slot.filled {
+            border-style: solid;
+            border-color: var(--primary-accent);
+            background: rgba(232, 184, 109, 0.12);
+            text-shadow: 0 0 10px rgba(232, 184, 109, 0.4);
+            transform: scale(1.05);
+        }
+
+        .anagram-section {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .anagram-slots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .anagram-slot {
+            width: 52px;
+            height: 52px;
+            border: 2px solid #33333E;
+            border-radius: 10px;
+            background: #0B0B0E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: #FFFFFF;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .anagram-slot.active {
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 10px rgba(232, 184, 109, 0.2);
+        }
+
+        .tile-pool {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            min-height: 56px;
+            padding: 8px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tile {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #22222A, #16161E);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary-accent);
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.15s ease;
+        }
+
+        .tile:active { transform: scale(0.92); }
+
+        .tile.used {
+            opacity: 0.2;
+            pointer-events: none;
+            transform: scale(0.85);
+        }
+
+        .victory-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: ticketReveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes ticketReveal {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .victory-title {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--primary-accent);
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .victory-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .ticket-card {
+            width: 100%;
+            background: #111115;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #26262E;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .ticket-header-badge {
+            background: linear-gradient(90deg, #E22B2B, #9B1B1B);
+            color: #FFFFFF;
+            text-align: center;
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            padding: 8px 10px;
+            text-transform: uppercase;
+        }
+
+        .ticket-image-section {
+            width: 100%;
+            background-color: #000000;
+            position: relative;
+            line-height: 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .ticket-image {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .ticket-image-section::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            height: 18%;
+            background: linear-gradient(to bottom, transparent 0%, rgba(17,17,21,0.88) 100%);
+            pointer-events: none;
+        }
+
+        .ticket-perforation {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #111115;
+            height: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .ticket-perforation::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-color);
+            border-radius: 50%;
+            border-right: 1px solid #26262E;
+        }
+
+        .ticket-perforation::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            width: 20px;
+            height: 20px;
+            background: var(--bg-color);
+            border-radius: 50%;
+            border-left: 1px solid #26262E;
+        }
+
+        .perforation-dots {
+            width: 100%;
+            border-top: 2px dashed rgba(255, 255, 255, 0.15);
+            margin: 0 16px;
+        }
+
+        .ticket-body {
+            padding: 24px;
+            background: linear-gradient(180deg, #131318 0%, #0E0E12 100%);
+            position: relative;
+        }
+
+        .ticket-tour-title {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .ticket-tour-subtitle {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.65rem;
+            color: var(--primary-accent);
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 16px 0;
+            margin-bottom: 16px;
+        }
+
+        .ticket-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ticket-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .ticket-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .ticket-row-full {
+            grid-column: span 2;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px 14px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .seats-badge {
+            background: rgba(232, 184, 109, 0.1);
+            border: 1px solid rgba(232, 184, 109, 0.3);
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: center;
+            display: flex;
+            justify-content: space-around;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+        }
+
+        .seat-col { display: flex; flex-direction: column; }
+
+        .seat-label {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .seat-val { font-weight: 700; color: var(--primary-accent); }
+
+        .ticket-footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 16px;
+        }
+
+        .ticketone-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Syncopate', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .ticketone-badge span { color: var(--crimson-red); font-weight: 700; }
+
+        .barcode {
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(90deg, 
+                #FFF 1%, #000 2%, #FFF 2.5%, #FFF 3%, #000 3.5%, #000 5%, #FFF 5.5%, #000 6.5%, #FFF 7%,
+                #000 8%, #FFF 8.5%, #000 10%, #FFF 11%, #000 12%, #FFF 12.5%, #000 13.5%, #FFF 14%,
+                #000 15%, #FFF 16%, #000 17%, #FFF 18%, #000 18.5%, #FFF 19.5%, #000 20%, #000 22%,
+                #FFF 23%, #000 24%, #FFF 25%, #000 26%, #FFF 27%, #000 28%, #FFF 29%, #000 30%,
+                #FFF 31%, #000 32%, #FFF 33%, #000 34%, #FFF 34.5%, #000 35.5%, #FFF 36.5%, #000 37.5%,
+                #FFF 38.5%, #000 39.5%, #FFF 40%, #000 41%, #FFF 42%, #000 43%, #FFF 44%, #000 45%,
+                #FFF 46%, #000 47%, #FFF 48%, #000 49%, #FFF 50%, #000 51%, #FFF 52%, #000 53%,
+                #FFF 54%, #000 55%, #FFF 56%, #000 57%, #FFF 58%, #000 59%, #FFF 60%, #000 61%,
+                #FFF 62%, #000 63%, #FFF 64%, #000 65%, #FFF 66%, #000 67%, #FFF 68%, #000 69%,
+                #FFF 70%, #000 71%, #FFF 72%, #000 73%, #FFF 74%, #000 75%, #FFF 76%, #000 77%,
+                #FFF 78%, #000 79%, #FFF 80%, #000 81%, #FFF 82%, #000 83%, #FFF 84%, #000 85%,
+                #FFF 86%, #000 87%, #FFF 88%, #000 89%, #FFF 90%, #000 91%, #FFF 92%, #000 93%,
+                #FFF 94%, #000 95%, #FFF 96%, #000 97%, #FFF 98%, #000 100%
+            );
+            border-radius: 4px;
+            opacity: 0.85;
+            margin-bottom: 6px;
+        }
+
+        .barcode-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            color: var(--text-secondary);
+        }
+
+        .celebration-msg {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #E2D3B8;
+            line-height: 1.5;
+            margin: 16px 0 24px 0;
+            background: rgba(232, 184, 109, 0.05);
+            border: 1px solid rgba(232, 184, 109, 0.15);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1C1C24;
+            border: 1px solid var(--border-color);
+            color: #FFF;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast-error { border-color: var(--crimson-red); background: #1E1214; }
+        .toast-error::before { content: '⚠️'; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 2000;
+        }
+
+        .modal {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 28px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal h2 {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 2rem;
+            color: var(--crimson-red);
+            margin-bottom: 12px;
+        }
+
+        .modal p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 375px) {
+            .container { padding: 14px; }
+            h1 { font-size: 1.9rem; }
+            .card { padding: 18px; }
+            .letter-slot { width: 42px; height: 42px; font-size: 1.5rem; }
+            .anagram-slot { width: 44px; height: 44px; font-size: 1.6rem; }
+            .tile { width: 42px; height: 42px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="top-badge">ELISA'S BIRTHDAY QUIZ</div>
+            <h1 id="app-title">Il Gioco delle Lettere</h1>
+            <p class="subtitle" id="app-subtitle">Risolvi i 5 quesiti per sbloccare il premio finale</p>
+        </header>
+
+        <div class="status-bar" id="status-bar">
+            <span class="progress-text" id="progress-text">Domanda 1 di 5</span>
+            <div class="hearts" id="hearts-container">
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+            </div>
+        </div>
+
+        <div class="letters-container" id="letters-container">
+            <div class="letter-slot" id="slot-0">?</div>
+            <div class="letter-slot" id="slot-1">?</div>
+            <div class="letter-slot" id="slot-2">?</div>
+            <div class="letter-slot" id="slot-3">?</div>
+            <div class="letter-slot" id="slot-4">?</div>
+        </div>
+
+        <div class="card" id="quiz-card">
+            <div class="question-number">
+                <span id="question-index">DOMANDA 1</span>
+                <span class="letter-hint" id="letter-hint">INIZIALE NASCOSTA</span>
+            </div>
+            <div class="question-text" id="question-text">Caricamento...</div>
+
+            <div class="input-group">
+                <input type="text" class="answer-input" id="answer-input" placeholder="Scrivi qui la tua risposta..." autocomplete="off" spellcheck="false">
+                <button class="btn" id="submit-btn">Conferma Risposta ⚡</button>
+            </div>
+
+            <button class="btn-secondary" id="clue-btn">Usa un indizio 💡</button>
+            <div class="clue-box" id="clue-box">Indizio...</div>
+        </div>
+
+        <div class="anagram-section" id="anagram-section">
+            <div class="card">
+                <div class="question-number">
+                    <span>ULTIMO PASSO</span>
+                    <span class="letter-hint">ANAGRAMMA FINALE</span>
+                </div>
+                <div class="question-text" style="text-align: center; margin-bottom: 12px;">
+                    Hai sbloccato tutte le lettere! Riordinale per rivelare il tuo regalo:
+                </div>
+
+                <div class="anagram-slots" id="anagram-slots">
+                    <div class="anagram-slot" data-index="0"></div>
+                    <div class="anagram-slot" data-index="1"></div>
+                    <div class="anagram-slot" data-index="2"></div>
+                    <div class="anagram-slot" data-index="3"></div>
+                    <div class="anagram-slot" data-index="4"></div>
+                </div>
+
+                <div class="tile-pool" id="tile-pool"></div>
+
+                <button class="btn" id="verify-anagram-btn" style="margin-top: 16px;">
+                    Verifica Parola ✨
+                </button>
+            </div>
+        </div>
+
+        <div class="victory-section" id="victory-section">
+            <div class="victory-title">CE L'HAI FATTA! 🎉</div>
+            <div class="victory-subtitle">IL TUO REGALO È STATO SBLOCCATO</div>
+
+            <div class="ticket-card">
+                <div class="ticket-header-badge">★ BIGLIETTO SPECIALE ★</div>
+
+                <div class="ticket-image-section">
+                    <img src="REFC00D000.jpg" alt="Lazza J2 Tour 2027" class="ticket-image">
+                </div>
+
+                <div class="ticket-perforation">
+                    <div class="perforation-dots"></div>
+                </div>
+
+                <div class="ticket-body">
+                    <div class="ticket-tour-title">LAZZA</div>
+                    <div class="ticket-tour-subtitle">J2 TOUR 2027</div>
+
+                    <div class="ticket-grid">
+                        <div class="ticket-item">
+                            <span class="ticket-label">DATA</span>
+                            <span class="ticket-value">02 / 05 / 2027</span>
+                        </div>
+                        <div class="ticket-item" style="text-align: right;">
+                            <span class="ticket-label">ORARIO</span>
+                            <span class="ticket-value">ORE 21:00</span>
+                        </div>
+                        <div class="ticket-item ticket-row-full" style="margin-top: 4px;">
+                            <div class="ticket-item">
+                                <span class="ticket-label">LOCATION</span>
+                                <span class="ticket-value">TORINO • INALPI ARENA</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="seats-badge">
+                        <div class="seat-col">
+                            <span class="seat-label">SETTORE</span>
+                            <span class="seat-val">222</span>
+                        </div>
+                        <div class="seat-col" style="border-left: 1px solid rgba(255,255,255,0.1); border-right: 1px solid rgba(255,255,255,0.1); padding: 0 16px;">
+                            <span class="seat-label">FILA</span>
+                            <span class="seat-val">10</span>
+                        </div>
+                        <div class="seat-col">
+                            <span class="seat-label">POSTI</span>
+                            <span class="seat-val">1 & 2</span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-grid" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+                        <div class="ticket-item">
+                            <span class="ticket-label">PER:</span>
+                            <span class="ticket-value" style="color: var(--primary-accent);">ELISA E ROBI</span>
+                        </div>
+                        <div class="ticket-item" style="text-align: right;">
+                            <span class="ticket-label">INGRESSO</span>
+                            <span class="ticket-value" style="color: var(--crimson-red);">×2 • PER DUE</span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer" style="margin-top: 20px;">
+                        <div class="ticketone-badge">
+                            TICKETONE <span>PASS</span>
+                        </div>
+                        <div class="barcode"></div>
+                        <div class="barcode-num">02052027 - ELISA & ROBI</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="celebration-msg">
+                <strong>PREPARA LA VOCE, SI VA A TORINO! 🎤</strong><br>
+                Il TicketOne Pass è al sicuro sul mio telefono,<br>ci vediamo sotto il palco!
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal-overlay" id="game-over-overlay">
+        <div class="modal">
+            <h2>FINITE LE VITE! 💔</h2>
+            <p>Hai esaurito i tentativi disponibili. Non ti preoccupare, puoi riprovare dall'inizio!</p>
+            <button class="btn" id="restart-btn" style="width: 100%;">
+                Riprova il Quiz 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const GAME_CONFIG = {
+            storageKey: 'elisa_birthday_quiz_v4',
+            maxLives: 3,
+            finalWord: 'LAZZA',
+            anagramPool: ['Z', 'L', 'A', 'A', 'Z'],
+            questions: [
+                {
+                    index: 1,
+                    letter: 'Z',
+                    text: 'Nella trilogia del Cavaliere Oscuro non recita, non sta dietro la macchina da presa e non scrive una sola battuta, ma senza di lui Batman perderebbe peso e il Joker farebbe la metà della paura. Di chi è l\'impronta più pesante che senti in sala anche quando nessuno parla? (Basta il cognome)',
+                    clue: 'Metti insieme i violoncelli tesi del secondo film, il coro ossessivo del pozzo nel terzo e il fatto che è un tedesco (e no, se stai pensando a chi ha scritto i dialoghi o diretto i film sei fuori strada). Guarda che se non indovini riguardiamo Inception.',
+                    validAnswers: ['zimmer', 'hans zimmer']
+                },
+                {
+                    index: 2,
+                    letter: 'A',
+                    text: 'C’è una saga che abbiamo visto insieme dal primo capitolo, nel 2012, che ci fa uscire sempre dal cinema sospesi e ci lascia ad aspettare anni per vedere come finisce. Qual è? (Una parola in inglese)',
+                    clue: 'Ti amo 3000.',
+                    validAnswers: ['avengers', 'the avengers', 'gli avengers']
+                },
+                {
+                    index: 3,
+                    letter: 'A',
+                    text: 'È il periodo di Riccione, della Puglia e della canzone di Kamahatma. Di cosa stiamo parlando?',
+                    clue: '31 giorni in cui la bolletta sale solo per un motivo… il climatizzatore.',
+                    validAnswers: ['agosto']
+                },
+                {
+                    index: 4,
+                    letter: 'L',
+                    text: 'Quando una coppia funziona da sempre si prende due nomi in codice: se uno è Marshmallow, l\'altra come si chiama? (Una parola in inglese)',
+                    clue: 'Pensa a Marshall e Lily in How I Met Your Mother — e non scrivere solo il nome corto, serve il soprannome intero.',
+                    validAnswers: ['lilypad', 'lily pad', 'lillypad']
+                },
+                {
+                    index: 5,
+                    letter: 'Z',
+                    text: 'Anche al sushi c\'è una coppia fissa: uno tocca chiederlo ogni volta e sa di sapone, l\'altro è verde e ti fa piangere. Come si chiamano? (In questo ordine)',
+                    clue: 'Li trovi sempre ai bordi del piattino: il primo dovrebbe pulire il palato (ma sa di detersivo), il secondo lo scambi per avocado solo una volta nella vita.',
+                    validAnswers: ['zenzero e wasabi', 'zenzero wasabi', 'zenzero & wasabi', 'wasabi e zenzero', 'wasabi zenzero', 'zenzero', 'lo zenzero']
+                }
+            ]
+        };
+
+        let state = {
+            currentQuestionIdx: 0,
+            lives: GAME_CONFIG.maxLives,
+            unlockedLetters: [],
+            phase: 'quiz',
+            selectedSlotIdx: 0,
+            anagramGuess: ['', '', '', '', ''],
+            usedTiles: []
+        };
+
+        const heartsContainer = document.getElementById('hearts-container');
+        const progressText = document.getElementById('progress-text');
+        const quizCard = document.getElementById('quiz-card');
+        const questionIndexEl = document.getElementById('question-index');
+        const letterHintEl = document.getElementById('letter-hint');
+        const questionTextEl = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const clueBtn = document.getElementById('clue-btn');
+        const clueBox = document.getElementById('clue-box');
+        const toastEl = document.getElementById('toast');
+        const gameOverOverlay = document.getElementById('game-over-overlay');
+        const restartBtn = document.getElementById('restart-btn');
+        const anagramSection = document.getElementById('anagram-section');
+        const victorySection = document.getElementById('victory-section');
+        const tilePoolContainer = document.getElementById('tile-pool');
+        const verifyAnagramBtn = document.getElementById('verify-anagram-btn');
+        const appTitle = document.getElementById('app-title');
+        const appSubtitle = document.getElementById('app-subtitle');
+        const statusBar = document.getElementById('status-bar');
+
+        function loadState() {
+            const saved = localStorage.getItem(GAME_CONFIG.storageKey);
+            if (saved) {
+                try {
+                    state = JSON.parse(saved);
+                } catch(e) {
+                    resetState();
+                }
+            } else {
+                resetState();
+            }
+            renderAll();
+        }
+
+        function saveState() {
+            localStorage.setItem(GAME_CONFIG.storageKey, JSON.stringify(state));
+        }
+
+        function resetState() {
+            state = {
+                currentQuestionIdx: 0,
+                lives: GAME_CONFIG.maxLives,
+                unlockedLetters: [],
+                phase: 'quiz',
+                selectedSlotIdx: 0,
+                anagramGuess: ['', '', '', '', ''],
+                usedTiles: []
+            };
+            saveState();
+        }
+
+        function showToast(message, isError = false) {
+            toastEl.textContent = message;
+            toastEl.className = 'toast' + (isError ? ' toast-error' : '') + ' show';
+            setTimeout(() => { toastEl.classList.remove('show'); }, 3000);
+        }
+
+        function renderHearts() {
+            heartsContainer.innerHTML = '';
+            for (let i = 0; i < GAME_CONFIG.maxLives; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart' + (i >= state.lives ? ' lost' : '');
+                heart.textContent = '❤️';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        function renderLettersBar() {
+            for (let i = 0; i < 5; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                if (state.unlockedLetters[i]) {
+                    slot.textContent = state.unlockedLetters[i];
+                    slot.classList.add('filled');
+                } else {
+                    slot.textContent = '?';
+                    slot.classList.remove('filled');
+                }
+            }
+        }
+
+        function renderQuestion() {
+            if (state.currentQuestionIdx >= GAME_CONFIG.questions.length) return;
+            const q = GAME_CONFIG.questions[state.currentQuestionIdx];
+            progressText.textContent = `Domanda ${q.index} di 5`;
+            questionIndexEl.textContent = `DOMANDA ${q.index}`;
+            letterHintEl.textContent = 'INIZIALE NASCOSTA';
+            questionTextEl.textContent = q.text;
+            answerInput.value = '';
+            clueBox.style.display = 'none';
+            clueBox.textContent = q.clue;
+            answerInput.focus();
+        }
+
+        function renderAnagramSection() {
+            quizCard.style.display = 'none';
+            statusBar.style.display = 'none';
+            anagramSection.style.display = 'flex';
+            appTitle.textContent = 'Fase Finale';
+            appSubtitle.textContent = 'Riorganizza le lettere sbloccate';
+
+            const slots = document.querySelectorAll('.anagram-slot');
+            slots.forEach((slot, idx) => {
+                slot.textContent = state.anagramGuess[idx] || '';
+                slot.classList.toggle('active', idx === state.selectedSlotIdx);
+            });
+
+            tilePoolContainer.innerHTML = '';
+            GAME_CONFIG.anagramPool.forEach((char, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.textContent = char;
+                const isUsed = state.usedTiles.includes(index);
+                if (isUsed) tile.classList.add('used');
+
+                tile.addEventListener('click', () => {
+                    if (isUsed) return;
+                    placeLetter(char, index);
+                });
+                tilePoolContainer.appendChild(tile);
+            });
+        }
+
+        function placeLetter(char, tileIdx) {
+            let targetIdx = state.selectedSlotIdx;
+            if (state.anagramGuess[targetIdx] !== '') {
+                targetIdx = state.anagramGuess.findIndex(c => c === '');
+                if (targetIdx === -1) return;
+            }
+            state.anagramGuess[targetIdx] = char;
+            state.usedTiles.push(tileIdx);
+
+            const nextAfter = state.anagramGuess.findIndex((c, i) => i > targetIdx && c === '');
+            const firstEmpty = state.anagramGuess.findIndex(c => c === '');
+            state.selectedSlotIdx = nextAfter !== -1 ? nextAfter : (firstEmpty !== -1 ? firstEmpty : 4);
+
+            saveState();
+            renderAnagramSection();
+        }
+
+        function removeLetterFromSlot(slotIdx) {
+            const char = state.anagramGuess[slotIdx];
+            if (!char) return;
+
+            const tileIdx = state.usedTiles.find(uIdx => GAME_CONFIG.anagramPool[uIdx] === char);
+            if (tileIdx !== undefined) {
+                state.usedTiles = state.usedTiles.filter(i => i !== tileIdx);
+            }
+            state.anagramGuess[slotIdx] = '';
+            state.selectedSlotIdx = slotIdx;
+            saveState();
+            renderAnagramSection();
+        }
+
+        function renderAll() {
+            renderHearts();
+            renderLettersBar();
+
+            if (state.lives <= 0) {
+                gameOverOverlay.style.display = 'flex';
+                return;
+            } else {
+                gameOverOverlay.style.display = 'none';
+            }
+
+            if (state.phase === 'quiz') {
+                quizCard.style.display = 'flex';
+                statusBar.style.display = 'flex';
+                anagramSection.style.display = 'none';
+                victorySection.style.display = 'none';
+                appTitle.textContent = 'Il Gioco delle Lettere';
+                appSubtitle.textContent = 'Risolvi i 5 quesiti per sbloccare il premio finale';
+                renderQuestion();
+            } else if (state.phase === 'anagram') {
+                renderAnagramSection();
+                victorySection.style.display = 'none';
+            } else if (state.phase === 'victory') {
+                quizCard.style.display = 'none';
+                statusBar.style.display = 'none';
+                anagramSection.style.display = 'none';
+                victorySection.style.display = 'flex';
+                appTitle.textContent = 'Buon Compleanno Elisa! 🎉';
+                appSubtitle.textContent = 'Il tuo regalo speciale';
+            }
+        }
+
+        function handleAnswerSubmit() {
+            const input = answerInput.value.trim().toLowerCase().replace(/\s+/g, ' ');
+            if (!input) {
+                showToast('Scrivi una risposta prima di confermare!', true);
+                return;
+            }
+
+            const q = GAME_CONFIG.questions[state.currentQuestionIdx];
+            const isCorrect = q.validAnswers.some(ans => input === ans);
+
+            if (isCorrect) {
+                state.unlockedLetters[state.currentQuestionIdx] = q.letter;
+                showToast(`Esatto! Sbloccata la lettera: ${q.letter} ✨`);
+                state.currentQuestionIdx++;
+
+                if (state.currentQuestionIdx >= GAME_CONFIG.questions.length) {
+                    state.phase = 'anagram';
+                    state.selectedSlotIdx = 0;
+                    state.anagramGuess = ['', '', '', '', ''];
+                    state.usedTiles = [];
+                }
+                saveState();
+                renderAll();
+            } else {
+                state.lives--;
+                showToast('Risposta non corretta! Riprova.', true);
+                saveState();
+                renderAll();
+            }
+        }
+
+        submitBtn.addEventListener('click', handleAnswerSubmit);
+        answerInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleAnswerSubmit();
+        });
+
+        clueBtn.addEventListener('click', () => {
+            clueBox.style.display = clueBox.style.display === 'block' ? 'none' : 'block';
+        });
+
+        document.querySelectorAll('.anagram-slot').forEach(slot => {
+            slot.addEventListener('click', () => {
+                const idx = parseInt(slot.getAttribute('data-index'));
+                if (state.anagramGuess[idx]) {
+                    removeLetterFromSlot(idx);
+                } else {
+                    state.selectedSlotIdx = idx;
+                    renderAnagramSection();
+                }
+            });
+        });
+
+        verifyAnagramBtn.addEventListener('click', () => {
+            const word = state.anagramGuess.join('');
+            if (word.length < 5) {
+                showToast('Completa la parola prima di verificare!', true);
+                return;
+            }
+
+            if (word === GAME_CONFIG.finalWord) {
+                state.phase = 'victory';
+                saveState();
+                renderAll();
+                showToast('REGALO SBLOCCATO! Buon concerto! 🎉');
+            } else {
+                showToast('Parola non corretta! Riprova a riordinare le lettere.', true);
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            resetState();
+            renderAll();
+        });
+
+        loadState();
+    </script>
+</body>
+</html>
