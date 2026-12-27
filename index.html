@@ -97,7 +97,7 @@
         }
 
         .status-bar {
-            display: flex;
+            display: none;
             justify-content: space-between;
             align-items: center;
             background: var(--surface-color);
@@ -146,6 +146,73 @@
             position: absolute;
             top: 0; left: 0; width: 100%; height: 3px;
             background: linear-gradient(90deg, var(--primary-accent), var(--crimson-red));
+        }
+
+        .intro-section {
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .intro-lead {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #F3F4F6;
+            text-align: center;
+            margin: 6px 0 10px 0;
+        }
+
+        .intro-note {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .intro-rules {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .rule-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 12px 6px;
+            text-align: center;
+        }
+
+        .rule-value {
+            font-family: 'Big Shoulders Display', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: var(--primary-accent);
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .rule-label {
+            font-size: 0.68rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            line-height: 1.25;
+        }
+
+        .intro-footer-note {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 12px;
+            opacity: 0.8;
+        }
+
+        #quiz-card {
+            display: none;
         }
 
         .question-number {
@@ -245,7 +312,7 @@
         }
 
         .letters-container {
-            display: flex;
+            display: none;
             justify-content: center;
             gap: 10px;
             margin: 10px 0 24px 0;
@@ -690,6 +757,7 @@
             .container { padding: 14px; }
             h1 { font-size: 1.9rem; }
             .card { padding: 18px; }
+            .intro-rules { gap: 8px; }
             .letter-slot { width: 42px; height: 42px; font-size: 1.5rem; }
             .anagram-slot { width: 44px; height: 44px; font-size: 1.6rem; }
             .tile { width: 42px; height: 42px; font-size: 1.5rem; }
@@ -701,9 +769,42 @@
     <div class="container">
         <header>
             <div class="top-badge">ELISA'S BIRTHDAY QUIZ</div>
-            <h1 id="app-title">Il Gioco delle Lettere</h1>
-            <p class="subtitle" id="app-subtitle">Risolvi i 5 quesiti per sbloccare il premio finale</p>
+            <h1 id="app-title">Buon Compleanno, Elisa</h1>
+            <p class="subtitle" id="app-subtitle">Niente carta regalo quest'anno — si sblocca giocando</p>
         </header>
+
+        <div class="intro-section" id="intro-section">
+            <div class="card">
+                <div class="question-number">
+                    <span>PROLOGO</span>
+                    <span class="letter-hint">ZERO SPOILER</span>
+                </div>
+                <p class="intro-lead">
+                    Visto che non c'è nessun pacchetto da scartare, il regalo te lo devi guadagnare.
+                </p>
+                <p class="intro-note">
+                    Risolvi le 5 domande, metti da parte le iniziali nascoste e ricomponi la parola finale per scoprire cosa ti aspetta.
+                </p>
+
+                <div class="intro-rules">
+                    <div class="rule-box">
+                        <div class="rule-value">05</div>
+                        <div class="rule-label">Domande<br>e lettere</div>
+                    </div>
+                    <div class="rule-box">
+                        <div class="rule-value">03</div>
+                        <div class="rule-label">Vite<br>massime</div>
+                    </div>
+                    <div class="rule-box">
+                        <div class="rule-value">01</div>
+                        <div class="rule-label">Indizio<br>a quesito</div>
+                    </div>
+                </div>
+
+                <button class="btn" id="start-btn">Scarta il regalo →</button>
+                <p class="intro-footer-note">I progressi restano salvati su questo telefono.</p>
+            </div>
+        </div>
 
         <div class="status-bar" id="status-bar">
             <span class="progress-text" id="progress-text">Domanda 1 di 5</span>
@@ -858,7 +959,7 @@
 
     <script>
         const GAME_CONFIG = {
-            storageKey: 'elisa_birthday_quiz_v4',
+            storageKey: 'elisa_birthday_quiz_v5',
             maxLives: 3,
             finalWord: 'LAZZA',
             anagramPool: ['Z', 'L', 'A', 'A', 'Z'],
@@ -905,12 +1006,15 @@
             currentQuestionIdx: 0,
             lives: GAME_CONFIG.maxLives,
             unlockedLetters: [],
-            phase: 'quiz',
+            phase: 'intro',
             selectedSlotIdx: 0,
             anagramGuess: ['', '', '', '', ''],
             usedTiles: []
         };
 
+        const introSection = document.getElementById('intro-section');
+        const startBtn = document.getElementById('start-btn');
+        const lettersContainer = document.getElementById('letters-container');
         const heartsContainer = document.getElementById('hearts-container');
         const progressText = document.getElementById('progress-text');
         const quizCard = document.getElementById('quiz-card');
@@ -936,12 +1040,17 @@
             const saved = localStorage.getItem(GAME_CONFIG.storageKey);
             if (saved) {
                 try {
-                    state = JSON.parse(saved);
+                    const parsed = JSON.parse(saved);
+                    if (parsed && ['intro', 'quiz', 'anagram', 'victory'].includes(parsed.phase)) {
+                        state = parsed;
+                    } else {
+                        resetState('intro');
+                    }
                 } catch(e) {
-                    resetState();
+                    resetState('intro');
                 }
             } else {
-                resetState();
+                resetState('intro');
             }
             renderAll();
         }
@@ -950,12 +1059,12 @@
             localStorage.setItem(GAME_CONFIG.storageKey, JSON.stringify(state));
         }
 
-        function resetState() {
+        function resetState(initialPhase = 'intro') {
             state = {
                 currentQuestionIdx: 0,
                 lives: GAME_CONFIG.maxLives,
                 unlockedLetters: [],
-                phase: 'quiz',
+                phase: initialPhase,
                 selectedSlotIdx: 0,
                 anagramGuess: ['', '', '', '', ''],
                 usedTiles: []
@@ -1006,12 +1115,6 @@
         }
 
         function renderAnagramSection() {
-            quizCard.style.display = 'none';
-            statusBar.style.display = 'none';
-            anagramSection.style.display = 'flex';
-            appTitle.textContent = 'Fase Finale';
-            appSubtitle.textContent = 'Riorganizza le lettere sbloccate';
-
             const slots = document.querySelectorAll('.anagram-slot');
             slots.forEach((slot, idx) => {
                 slot.textContent = state.anagramGuess[idx] || '';
@@ -1076,20 +1179,40 @@
                 gameOverOverlay.style.display = 'none';
             }
 
-            if (state.phase === 'quiz') {
-                quizCard.style.display = 'flex';
+            if (state.phase === 'intro') {
+                introSection.style.display = 'flex';
+                statusBar.style.display = 'none';
+                lettersContainer.style.display = 'none';
+                quizCard.style.display = 'none';
+                anagramSection.style.display = 'none';
+                victorySection.style.display = 'none';
+                appTitle.textContent = 'Buon Compleanno, Elisa';
+                appSubtitle.textContent = 'Niente carta regalo quest\'anno — si sblocca giocando';
+            } else if (state.phase === 'quiz') {
+                introSection.style.display = 'none';
                 statusBar.style.display = 'flex';
+                lettersContainer.style.display = 'flex';
+                quizCard.style.display = 'flex';
                 anagramSection.style.display = 'none';
                 victorySection.style.display = 'none';
                 appTitle.textContent = 'Il Gioco delle Lettere';
                 appSubtitle.textContent = 'Risolvi i 5 quesiti per sbloccare il premio finale';
                 renderQuestion();
             } else if (state.phase === 'anagram') {
-                renderAnagramSection();
-                victorySection.style.display = 'none';
-            } else if (state.phase === 'victory') {
-                quizCard.style.display = 'none';
+                introSection.style.display = 'none';
                 statusBar.style.display = 'none';
+                lettersContainer.style.display = 'flex';
+                quizCard.style.display = 'none';
+                anagramSection.style.display = 'flex';
+                victorySection.style.display = 'none';
+                appTitle.textContent = 'Fase Finale';
+                appSubtitle.textContent = 'Riorganizza le lettere sbloccate';
+                renderAnagramSection();
+            } else if (state.phase === 'victory') {
+                introSection.style.display = 'none';
+                statusBar.style.display = 'none';
+                lettersContainer.style.display = 'flex';
+                quizCard.style.display = 'none';
                 anagramSection.style.display = 'none';
                 victorySection.style.display = 'flex';
                 appTitle.textContent = 'Buon Compleanno Elisa! 🎉';
@@ -1127,6 +1250,12 @@
                 renderAll();
             }
         }
+
+        startBtn.addEventListener('click', () => {
+            state.phase = 'quiz';
+            saveState();
+            renderAll();
+        });
 
         submitBtn.addEventListener('click', handleAnswerSubmit);
         answerInput.addEventListener('keydown', (e) => {
@@ -1167,7 +1296,7 @@
         });
 
         restartBtn.addEventListener('click', () => {
-            resetState();
+            resetState('quiz');
             renderAll();
         });
 
